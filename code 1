@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>배포 연습용 미니 웹앱</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind 다크 모드 설정 (class 기반)
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Pretendard', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🚀</span>
+                <h1 class="font-bold text-lg sm:text-xl tracking-tight">MyFirstDeploy</h1>
+            </div>
+            <!-- 다크 모드 토글 버튼 -->
+            <button id="themeToggle" class="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="테마 변경">
+                <span id="themeIcon" class="text-lg">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-12">
+        
+        <!-- 히어로 섹션 -->
+        <section class="text-center space-y-4">
+            <div class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 text-xs font-semibold tracking-wide uppercase">
+                Deployment Test Ready
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                성공적인 첫 배포를<br class="sm:hidden"> 축하합니다!
+            </h2>
+            <p class="text-slate-600 dark:text-slate-400 text-base sm:text-lg max-w-xl mx-auto">
+                이 페이지는 GitHub Pages, Netlify, Vercel 등에 바로 배포해 볼 수 있도록 제작된 단일 파일 웹사이트입니다. 아래 기능을 직접 테스트해 보세요.
+            </p>
+        </section>
+
+        <!-- 간단한 할 일 목록 (로컬 스토리지 연동) -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 sm:p-8 max-w-2xl mx-auto w-full">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span>📝</span> 빠른 메모장 (할 일)
+                </h3>
+                <span id="taskCount" class="text-sm font-medium text-slate-500 dark:text-slate-400">0개</span>
+            </div>
+
+            <!-- 입력 폼 -->
+            <form id="todoForm" class="flex gap-2 mb-6">
+                <input 
+                    type="text" 
+                    id="todoInput" 
+                    placeholder="오늘의 배포 목표를 적어보세요..." 
+                    class="flex-grow px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm sm:text-base transition-all"
+                    required
+                >
+                <button 
+                    type="submit" 
+                    class="px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition-colors text-sm sm:text-base whitespace-nowrap"
+                >
+                    추가
+                </button>
+            </form>
+
+            <!-- 할 일 목록 컨테이너 -->
+            <ul id="todoList" class="space-y-3">
+                <!-- 자바스크립트로 항목이 추가됩니다 -->
+            </ul>
+            
+            <!-- 빈 상태 안내 문구 -->
+            <div id="emptyState" class="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">
+                아직 등록된 메모가 없습니다. 위에서 추가해 보세요!
+            </div>
+        </section>
+
+        <!-- 배포 상태 확인용 알림 박스 -->
+        <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 text-sm font-medium">
+            메시지가 여기에 표시됩니다.
+        </div>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="w-full border-t border-slate-200 dark:border-slate-800 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+        <p>© 2026 MyFirstDeploy. 누구나 자유롭게 수정하고 배포할 수 있습니다.</p>
+    </footer>
+
+    <!-- 자바스크립트 로직 -->
+    <script>
+        // --- 1. 다크 모드 관리 ---
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        // 저장된 테마 불러오기
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+            themeIcon.textContent = '☀️';
+        }
+
+        // 버튼 클릭 시 테마 전환
+        themeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            const isDark = htmlElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            showToast(isDark ? '다크 모드로 전환되었습니다.' : '라이트 모드로 전환되었습니다.');
+        });
+
+        // --- 2. 토스트 메시지 알림 함수 (alert 대신 사용) ---
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // --- 3. 할 일 목록 (To-Do) 관리 ---
+        const todoForm = document.getElementById('todoForm');
+        const todoInput = document.getElementById('todoInput');
+        const todoList = document.getElementById('todoList');
+        const emptyState = document.getElementById('emptyState');
+        const taskCount = document.getElementById('taskCount');
+
+        // 로컬 스토리지에서 데이터 불러오기
+        let todos = JSON.parse(localStorage.getItem('deploy_todos')) || [
+            { id: 1, text: 'index.html 파일 저장하기', completed: true },
+            { id: 2, text: 'GitHub 또는 Netlify에 업로드하기', completed: false }
+        ];
+
+        function saveTodos() {
+            localStorage.setItem('deploy_todos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function renderTodos() {
+            todoList.innerHTML = '';
+            taskCount.textContent = `${todos.length}개`;
+
+            if (todos.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                todos.forEach(todo => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700/50 group transition-all';
+                    
+                    li.innerHTML = `
+                        <label class="flex items-center gap-3 cursor-pointer flex-grow">
+                            <input type="checkbox" ${todo.completed ? 'checked' : ''} 
+                                class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600 cursor-pointer"
+                                onchange="toggleTodo(${todo.id})">
+                            <span class="text-sm sm:text-base transition-all ${todo.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
+                                ${escapeHtml(todo.text)}
+                            </span>
+                        </label>
+                        <button onclick="deleteTodo(${todo.id})" class="p-2 text-slate-400 hover:text-rose-500 rounded-lg transition-colors" aria-label="삭제">
+                            🗑️
+                        </button>
+                    `;
+                    todoList.appendChild(li);
+                });
+            }
+        }
+
+        // XSS 방지용 간단한 이스케이프 함수
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 항목 추가
+        todoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = todoInput.value.trim();
+            if (!text) return;
+
+            todos.push({
+                id: Date.now(),
+                text: text,
+                completed: false
+            });
+            todoInput.value = '';
+            saveTodos();
+            showToast('새 메모가 추가되었습니다.');
+        });
+
+        // 완료 상태 토글
+        window.toggleTodo = function(id) {
+            todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+            saveTodos();
+        };
+
+        // 항목 삭제
+        window.deleteTodo = function(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+            showToast('메모가 삭제되었습니다.');
+        };
+
+        // 초기 렌더링 실행
+        renderTodos();
+    </script>
+</body>
+</html>
