@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINIMAL | My Dashboard</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont,
+  "Segoe UI", sans-serif;
+  background: #f5f7f4;
+  color: #26352c;
+  padding: 30px 18px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 45px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #47785b;
+}
+
+.date {
+  color: #849187;
+  font-size: 13px;
+}
+
+.hero {
+  background: #47785b;
+  color: white;
+  padding: 38px 30px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+}
+
+.hero p {
+  opacity: .8;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero span {
+  font-size: 14px;
+  opacity: .85;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 17px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.025);
+}
+
+.card h2 {
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.progress {
+  background: #e9eee9;
+  height: 9px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #6fa382;
+  transition: .3s;
+}
+
+.progress-text {
+  color: #7d8b80;
+  font-size: 13px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e5ebe5;
+  border-radius: 9px;
+  outline: none;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+button {
+  border: none;
+  background: #47785b;
+  color: white;
+  padding: 11px 17px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+button:hover {
+  background: #365e46;
+}
+
+#taskList {
+  list-style: none;
+  margin-top: 15px;
+}
+
+#taskList li {
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f2ef;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#taskList li.done span {
+  text-decoration: line-through;
+  color: #aab3ac;
+}
+
+#taskList li button {
+  margin-left: auto;
+  padding: 5px 9px;
+  background: #f2f4f1;
+  color: #758078;
+}
+
+.quote {
+  font-size: 17px;
+  line-height: 1.7;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #a0aaa2;
+  font-size: 12px;
+  margin-top: 40px;
+}
+
+@media(max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero h1 {
+    font-size: 25px;
+  }
+
+  header {
+    margin-bottom: 30px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">MINIMAL.</div>
+  <div class="date" id="date"></div>
+</header>
+
+<section class="hero">
+  <p>YOUR PERSONAL SPACE</p>
+  <h1>Build your better day.</h1>
+  <span>작은 습관이 큰 변화를 만듭니다.</span>
+</section>
+
+<div class="grid">
+
+<section class="card">
+  <h2>Today's Progress</h2>
+  <div id="progressNumber">0%</div>
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <p class="progress-text" id="progressText">
+    아직 시작하지 않았습니다.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Daily Inspiration</h2>
+  <p class="quote" id="quote">
+    Great things are done by a series of small things.
+  </p>
+  <button onclick="newQuote()">새로운 명언 보기</button>
+</section>
+
+<section class="card" style="grid-column: 1 / -1;">
+  <h2>My To-Do List</h2>
+
+  <input
+    type="text"
+    id="taskInput"
+    placeholder="오늘 해야 할 일을 입력하세요."
+  >
+
+  <button onclick="addTask()">할 일 추가하기</button>
+
+  <ul id="taskList"></ul>
+</section>
+
+</div>
+
+<footer>
+  © 2026 MINIMAL. Designed for better days.
+</footer>
+
+</div>
+
+<script>
+const dateElement = document.getElementById("date");
+
+function updateDate() {
+  const now = new Date();
+
+  dateElement.textContent =
+    now.toLocaleDateString("ko-KR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long"
+    });
+}
+
+updateDate();
+
+let tasks = [];
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  const value = input.value.trim();
+
+  if (!value) return;
+
+  tasks.push({
+    text: value,
+    done: false
+  });
+
+  input.value = "";
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+
+    if (task.done) li.classList.add("done");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+    checkbox.style.width = "auto";
+    checkbox.style.margin = "0";
+
+    checkbox.onchange = () => {
+      tasks[index].done = checkbox.checked;
+      renderTasks();
+    };
+
+    const span = document.createElement("span");
+    span.textContent = task.text;
+
+    const remove = document.createElement("button");
+    remove.textContent = "삭제";
+    remove.onclick = () => {
+      tasks.splice(index, 1);
+      renderTasks();
+    };
+
+    li.append(checkbox, span, remove);
+    list.appendChild(li);
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = tasks.length;
+  const completed = tasks.filter(t => t.done).length;
+
+  const percent = total
+    ? Math.round(completed / total * 100)
+    : 0;
+
+  document.getElementById("progressNumber")
+    .textContent = percent + "%";
+
+  document.getElementById("progressBar")
+    .style.width = percent + "%";
+
+  document.getElementById("progressText")
+    .textContent = total
+      ? `${completed} / ${total}개의 목표 달성`
+      : "아직 시작하지 않았습니다.";
+}
+
+const quotes = [
+  "Great things are done by a series of small things.",
+  "Success is the sum of small efforts.",
+  "Dream big. Start small. Act now.",
+  "The secret of getting ahead is getting started.",
+  "Your future is created by what you do today."
+];
+
+function newQuote() {
+  const random = Math.floor(Math.random() * quotes.length);
+  document.getElementById("quote").textContent =
+    quotes[random];
+}
+
+document.getElementById("taskInput")
+  .addEventListener("keydown", function(e) {
+    if (e.key === "Enter") addTask();
+  });
+
+</script>
+</body>
+</html>
