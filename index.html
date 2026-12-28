@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quriox — 예약</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <span class="splash-word">Quriox</span>
+  </div>
+
+  <main class="page">
+    <header class="topbar">
+      <span class="brand">Quriox</span>
+      <div class="top-actions">
+        <span id="auth-user-label" class="auth-label">비로그인</span>
+        <button type="button" id="auth-open-btn" class="link-btn">로그인</button>
+        <button type="button" id="logout-btn" class="link-btn" hidden>로그아웃</button>
+        <button type="button" id="top-book-btn" class="link-btn">예약하기</button>
+      </div>
+    </header>
+
+    <section id="hero" class="hero">
+      <p class="eyebrow">Reservation</p>
+      <h1>Quriox.</h1>
+      <p class="desc">30분 단위로 원하는 시간을 선택하고 바로 예약하세요.</p>
+      <button type="button" id="hero-book-btn" class="primary-btn">예약하기</button>
+    </section>
+
+    <!-- 인증 패널 (회원가입 / 로그인 / 비밀번호 재설정 / 회원탈퇴 안내) -->
+    <section id="auth-panel" class="auth-panel" hidden aria-label="계정 인증">
+      <div class="panel-head">
+        <h2>계정 인증</h2>
+        <button type="button" id="close-auth-btn" class="link-btn">닫기</button>
+      </div>
+      <form id="auth-form" class="reserve-form" novalidate>
+        <label class="field">
+          <span>이메일</span>
+          <input id="auth-email" type="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          <span>비밀번호 (8자 이상)</span>
+          <input id="auth-password" type="password" minlength="8" autocomplete="current-password" required />
+        </label>
+        <div class="auth-btns">
+          <button type="submit" id="login-submit-btn" class="primary-btn">로그인</button>
+          <button type="button" id="signup-btn" class="cancel-btn">회원가입(이메일 인증)</button>
+          <button type="button" id="reset-pw-btn" class="link-btn">비밀번호 재설정</button>
+        </div>
+        <p id="auth-msg" class="status-msg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- 30분 단위 캘린더 & 예약 패널 -->
+    <section id="booking-panel" class="booking-panel" hidden aria-label="예약 캘린더">
+      <div class="panel-head">
+        <h2>시간 선택 (30분 단위)</h2>
+        <button type="button" id="close-panel-btn" class="link-btn">닫기</button>
+      </div>
+
+      <div id="date-row" class="date-row" role="radiogroup" aria-label="날짜 선택"></div>
+      <div id="slot-grid" class="slot-grid" role="radiogroup" aria-label="시간 슬롯"></div>
+
+      <form id="reserve-form" class="reserve-form" novalidate>
+        <div class="selected-banner">
+          <span>선택된 일정</span>
+          <strong id="selected-summary">날짜와 시간을 선택하세요</strong>
+        </div>
+
+        <label class="field">
+          <span>이름</span>
+          <input id="name-input" type="text" maxlength="60" placeholder="홍길동" autocomplete="name" required />
+        </label>
+
+        <label class="field">
+          <span>전화번호</span>
+          <input id="phone-input" type="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" required />
+        </label>
+
+        <label class="consent-row">
+          <input id="privacy-consent" type="checkbox" required />
+          <span>[필수] 개인정보 수집·이용 동의 (예약 처리 목적)</span>
+        </label>
+        <label class="consent-row">
+          <input id="marketing-consent" type="checkbox" />
+          <span>[선택] 안내 및 프로모션 수신 동의</span>
+        </label>
+
+        <button id="submit-btn" type="submit" class="primary-btn" disabled>예약 확정</button>
+        <p id="status-msg" class="status-msg" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="reservations-box">
+      <div class="box-head">
+        <h3>예약 현황</h3>
+        <div class="box-actions">
+          <button type="button" id="toggle-cancelled-btn" class="link-btn">취소 내역 보기</button>
+          <span id="booking-count">확정 0건</span>
+        </div>
+      </div>
+      <ul id="booking-list" class="booking-list"></ul>
+      <div class="legal-links">
+        <button type="button" id="policy-btn" class="link-btn">개인정보 처리방침 · 이용약관</button>
+        <button type="button" id="withdraw-guide-btn" class="link-btn">회원 탈퇴/삭제 요청 안내</button>
+      </div>
+      <p id="legal-note" class="status-msg" hidden></p>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
